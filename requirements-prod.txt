@@ -1,0 +1,91 @@
+# Production requirements: Minimal, pinned for reproducibility/security
+# WHY: No dev/test deps (e.g., no pytest, black); CPU TF for size (~300MB less)
+# Scan: Use pip-audit/safety in CI for vulns
+
+# requirements-prod.txt
+
+# fastapi==0.115.0  # Latest stable (2025); async enhancements
+# uvicorn[standard]==0.30.6  # Gunicorn+uvloop for prod perf
+# python-multipart==0.0.9  # File uploads
+
+# # tensorflow-cpu==2.16.2  # 2025 LTS; CPU-only (use -gpu if needed) # Better Python 3.12 support
+# # tensorflow-cpu==2.17.0  # ← REMOVED (too heavy!)
+# tflite-runtime==2.14.0  # ← ADDED (10x smaller!)
+
+# numpy==2.1.1  # TF compat
+# # numpy==1.26.4 # TF compat
+
+# Pillow==11.1.0  # Image proc
+# pydantic==2.9.2  # Validation (core for API)
+# aiofiles==24.1.0  # Async I/O
+# jinja2==3.1.4  # Templates
+# slowapi==0.1.9  # Rate limiting
+# fastapi-cache2==0.1.16  # Caching
+# redis==5.1.1  # Cache backend
+
+
+
+# ------------------------------------------------
+
+# --------- Updated File Below ---------
+
+
+# requirements-prod.txt - Optimized for Render 512MB
+
+# Core FastAPI
+# fastapi==0.115.0
+# # uvicorn[standard]==0.30.6
+# uvicorn>=0.22.0
+# python-multipart==0.0.9
+# tensorflow==2.15.0
+# # ML Runtime (LIGHTWEIGHT!)
+# # tflite-runtime==2.14.0  # TFLite only (~10 MB)
+# ultralytics==8.0.196     # YOLO support (~30 MB)
+
+# # Image Processing
+# Pillow==11.1.0
+# numpy==1.26.4
+
+# # API Utilities
+# pydantic==2.9.2
+# aiofiles==24.1.0
+# jinja2==3.1.4
+
+# # Optional: Remove if not using caching/rate limiting
+# slowapi==0.1.9
+# fastapi-cache2==0.2.2
+# redis==5.1.1
+
+
+
+
+
+
+
+
+# Core FastAPI
+fastapi==0.115.0
+uvicorn==0.30.6
+python-multipart==0.0.9
+
+# ML Runtime - STABLE & TESTED VERSIONS
+tensorflow==2.17.0  # Stable Keras 3 support, numpy compatibility
+# keras is included with tensorflow 2.17+, no separate install needed
+
+# Image Processing - HEADLESS for Docker
+opencv-python-headless==4.10.0.84  # No GUI dependencies
+Pillow==10.4.0  # Stable version compatible with TF 2.17
+numpy==1.26.4  # Compatible with TensorFlow 2.17
+
+# YOLO support
+ultralytics==8.3.0  # Recent stable version with TF/Keras 3 support
+
+# API Utilities
+pydantic==2.9.2
+aiofiles==24.1.0
+jinja2==3.1.4
+
+# Optional - Caching/Rate Limiting
+slowapi==0.1.9
+fastapi-cache2==0.2.2
+redis==5.1.1

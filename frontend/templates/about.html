@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Waste Detection System</title>
+    <meta name="description" content="Learn about the AI-powered waste classification project, dataset, models, and tech stack.">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="container" id="app">
+        <header role="banner">
+            <div class="header-content">
+                <h1>About Waste Detection System</h1>
+                <nav role="navigation" aria-label="Main navigation">
+                    <a href="/">Home</a>
+                    <a href="/about" aria-current="page">About</a>
+                </nav>
+                <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            </div>
+        </header>
+
+        <main id="main-content" role="main">
+            <section class="about-section" aria-labelledby="overview-heading">
+                <h2 id="overview-heading">Project Overview</h2>
+                <p>
+                    This advanced waste detection system leverages deep learning to classify waste images into 34 diverse categories, 
+                    automating recycling processes, reducing contamination, and promoting environmental sustainability. 
+                    Built for scalability, it supports real-time inference with caching and rate limiting.
+                </p>
+
+                <h2>Dataset Details</h2>
+                <ul>
+                    <li><strong>Source:</strong> Custom Waste Pictures Dataset (Extended from Kaggle TrashNet)</li>
+                    <li><strong>Total Images:</strong> ~25,000+ (Train: ~20k, Val: ~2.5k, Test: ~2.5k post-aug)</li>
+                    <li><strong>Categories:</strong> 34 (e.g., XLight, bandaid, battery, bowlsanddishes, bread, ... watermelonrind)</li>
+                    <li><strong>Augmentation:</strong> Offline 3x expansion with photometric/geometric transforms for robustness</li>
+                </ul>
+
+                <h2>Trained Models</h2>
+                <ul>
+                    <li><strong>Custom CNN:</strong> 5-block VGG-like (4M params) with GlobalAvgPool, BN, Dropout – Baseline from scratch</li>
+                    <li><strong>ResNet50 Transfer Learning:</strong> ImageNet pre-trained, frozen base + fine-tune head (23M params) – High accuracy on textures</li>
+                    <li><strong>YOLOv8n-cls:</strong> Nano CSPDarknet (3M params) with auto-augs – SOTA for real-time, small-object detection</li>
+                </ul>
+                <!-- Standout: Model comparison table -->
+                <table class="model-table" role="table" aria-label="Model comparison">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Params</th>
+                            <th>Val Acc (Est.)</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Custom CNN</td><td>~4M</td><td>85%</td><td>Lightweight deploy</td></tr>
+                        <tr><td>ResNet50</td><td>~23M</td><td>92%</td><td>Accurate classification</td></tr>
+                        <tr><td>YOLOv8n</td><td>~3M</td><td>90%</td><td>Real-time edge</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>Technology Stack</h2>
+                <ul>
+                    <li><strong>Backend:</strong> FastAPI (Async), Python 3.12 – Rate limiting, caching (Redis), Pydantic validation</li>
+                    <li><strong>ML:</strong> TensorFlow/Keras (CNN/ResNet), PyTorch/Ultralytics (YOLO) – Offline aug with torchvision</li>
+                    <li><strong>Frontend:</strong> Vanilla HTML/CSS/JS – Responsive, accessible, PWA-ready</li>
+                    <li><strong>Deployment:</strong> Docker, Render/AWS – CI/CD with GitHub Actions</li>
+                    <li><strong>Enhancements:</strong> Background tasks, middleware logging, OpenAPI docs</li>
+                </ul>
+
+                <h2>Future Roadmap</h2>
+                <ul>
+                    <li>Ensemble predictions (avg CNN + ResNet + YOLO)</li>
+                    <li>Multi-model selector in UI</li>
+                    <li>Real-time webcam classification</li>
+                    <li>Integration with recycling apps (e.g., API for mobile)</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer role="contentinfo">
+            <p>&copy; Waste Detection System | Open Source on GitHub</p>
+            <p>Created by <a href="https://www.linkedin.com/in/AbhishekSuwalka" target="_blank" rel="noopener noreferrer">Abhishek Suwalka</a> • <span id="currentYear"></span></p>
+            <script>
+                document.getElementById('currentYear').textContent = new Date().getFullYear();
+            </script>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js');
+        }
+    </script>
+</body>
+</html>

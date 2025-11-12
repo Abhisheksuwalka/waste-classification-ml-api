@@ -1,0 +1,16 @@
+{
+  "name": "Waste Classifier Pro",
+  "short_name": "WasteAI",
+  "description": "Multi-model AI waste classification system",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4caf50",
+  "icons": [
+    {
+      "src": "/static/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}

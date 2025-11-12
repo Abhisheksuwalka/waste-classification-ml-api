@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Detection System</title>
+    <meta name="description" content="AI-Powered Waste Classification for Sustainable Recycling">
+    <meta property="og:title" content="Waste Detection System">
+    <meta property="og:description" content="Upload an image to classify waste and promote eco-friendly practices.">
+    <meta property="og:image" content="/static/images/waste-detection-preview.jpg"> <!-- Add a preview image in static -->
+    <meta name="theme-color" content="#667eea">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- <link rel="manifest" href="/static/manifest.json"> <!-- PWA: Standout feature for offline/installable -->
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <!-- Accessibility: Skip link for keyboard nav -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="container" id="app">
+        <header role="banner">
+            <div class="header-content">
+                <h1>🗑️ Waste Detection & Classification</h1>
+                <p>AI-Powered Recycling Assistant – Classify Waste in Seconds</p>
+                <nav role="navigation" aria-label="Main navigation">
+                    <a href="/" aria-current="page">Home</a>
+                    <a href="/about">About</a>
+                </nav>
+                <!-- Dark Mode Toggle: Standout UX feature -->
+                <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            </div>
+        </header>
+
+    <main id="main-content" role="main">
+        <section class="upload-section" aria-labelledby="upload-heading">
+            <h2 id="upload-heading">Upload Your Waste Image</h2>
+            <p class="upload-desc">Select a model and upload an image for instant AI-powered classification. Supports JPG, PNG up to 5MB.</p>
+            
+            <form id="uploadForm" class="upload-form">
+                <!-- Model Selection Dropdown -->
+                <div class="model-selector">
+                    <label for="model-select">
+                        <strong>Choose AI Model:</strong>
+                    </label>
+                    <select id="model-select" name="model" required aria-describedby="model-help">
+                        <option value="">-- Select a Model --</option>
+                        {% if models %}
+                            {% for model_id, model_info in models.items() %}
+                                <option value="{{ model_id }}" 
+                                        data-type="{{ model_info.type }}"
+                                        {% if model_id == 'cnn_basic' %}selected{% endif %}>
+                                    {{ model_info.description }} ({{ model_info.type|upper }})
+                                </option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="cnn_basic" selected>Basic CNN Model (TFLite)</option>
+                            <option value="resnet50">ResNet50 Transfer Learning (TFLite)</option>
+                            <option value="yolo">YOLO Object Detection (PyTorch)</option>
+                        {% endif %}
+                    </select>
+                    <span id="model-help" class="help-text">Different models have different strengths. Try multiple!</span>
+                </div>
+
+                <!-- Drag & Drop Zone -->
+                <div id="drop-zone" class="drop-zone">
+                    <input type="file" 
+                           id="imageInput" 
+                           accept="image/jpeg,image/png,image/jpg" 
+                           required 
+                           aria-describedby="file-help">
+                    <div class="drop-zone-content">
+                        <i class="upload-icon">📁</i>
+                        <p><strong>Drop image here</strong> or click to browse</p>
+                        <span id="file-help" class="sr-only">Choose a single image file (JPG/PNG, max 5MB)</span>
+                    </div>
+                </div>
+                
+                <!-- Options -->
+                <div class="options-group">
+                    <label class="cache-toggle">
+                        <input type="checkbox" id="use-cache" value="true">
+                        <span>Enable Caching (Faster for repeated images)</span>
+                    </label>
+                </div>
+                
+                <button type="submit" id="classify-btn" disabled class="primary-btn">
+                    <span class="btn-icon">🔍</span>
+                    Classify Waste
+                </button>
+            </form>
+            
+            <!-- Preview Container -->
+            <div id="preview" aria-live="polite" class="preview-container"></div>
+            
+            <!-- Loading Spinner -->
+            <div id="loading" class="loading" style="display: none;" role="status" aria-label="Loading">
+                <div class="spinner"></div>
+                <p>Analyzing image with AI model... <span id="loading-model"></span></p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="results" style="display: none;" aria-labelledby="results-heading">
+            <h2 id="results-heading">Classification Results</h2>
+            
+            <div class="result-card" role="region" aria-label="Prediction details">
+                <!-- Model Info Badge -->
+                <div class="model-badge" id="model-badge" aria-label="Model used">
+                    <span id="model-used-name"></span>
+                    <span id="model-used-type" class="badge"></span>
+                </div>
+
+                <div class="primary-result">
+                    <h3>Predicted Category: <span id="predictedClass" class="prediction-text"></span></h3>
+                    
+                    <div class="confidence-bar">
+                        <div class="confidence-header">
+                            <span>Confidence:</span>
+                            <span id="confidence" class="confidence-text"></span>
+                        </div>
+                        <div class="bar-container">
+                            <div id="confidence-bar" 
+                                 class="bar" 
+                                 role="progressbar" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100" 
+                                 aria-valuenow="0" 
+                                 aria-label="Confidence level"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YOLO-specific results -->
+                <div id="yolo-detections" style="display: none;" class="yolo-results">
+                    <h4>Detected Objects: <span id="detection-count"></span></h4>
+                    <div id="detections-list" class="detections-grid"></div>
+                </div>
+
+                <!-- TFLite-specific results -->
+                <div class="all-predictions" id="allPredictions" aria-label="All category predictions">
+                    <h4>Top 5 Predictions:</h4>
+                    <!-- Dynamic population -->
+                </div>
+
+                <!-- Performance Stats -->
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="stat-label">Processing Time:</span>
+                        <span id="processing-time" class="stat-value">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Cache:</span>
+                        <span id="cache-status" class="stat-value">--</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="classify-another" class="secondary-btn">
+                    <span>📷</span> Classify Another Image
+                </button>
+                <button id="try-different-model" class="secondary-btn">
+                    <span>🔄</span> Try Different Model
+                </button>
+            </div>
+        </section>
+
+        <!-- Model Comparison Info -->
+        <section class="info-section">
+            <h3>About the Models</h3>
+            <div class="models-grid">
+                <div class="model-card">
+                    <h4>🧠 CNN Models</h4>
+                    <p>Lightweight convolutional neural networks optimized for waste classification. Best for quick predictions.</p>
+                </div>
+                <div class="model-card">
+                    <h4>🔬 ResNet50</h4>
+                    <p>Transfer learning with deep residual networks. Higher accuracy for complex waste types.</p>
+                </div>
+                <div class="model-card">
+                    <h4>👁️ YOLO</h4>
+                    <p>Real-time object detection. Can identify multiple waste items in a single image.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+        <footer role="contentinfo">
+            <p>&copy; Waste Detection System | Built with FastAPI & TensorFlow</p>
+            <p>Created by <a href="https://www.linkedin.com/in/AbhishekSuwalka" target="_blank" rel="noopener noreferrer">Abhishek Suwalka</a> • <span id="currentYear"></span></p>
+            <script>
+                document.getElementById('currentYear').textContent = new Date().getFullYear();
+            </script>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <!-- PWA Service Worker: Standout for offline caching -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js');
+        }
+    </script>
+</body>
+</html>
